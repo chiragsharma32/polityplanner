@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prep — Polity Mastery OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --paper:#F1EFE7;
+  --paper-raised:#E8E5D9;
+  --ink:#242821;
+  --ink-soft:#6B6E63;
+  --ink-faint:#9B9C90;
+  --line:#D9D5C5;
+  --line-strong:#C6C1AC;
+  --accent:#93692A;
+  --accent-soft:#C9A467;
+  --accent-wash:#F0E4CB;
+  --good:#3F6656;
+  --good-wash:#E3EAE3;
+  --warn:#A2543A;
+  --warn-wash:#F1E1D9;
+  --font-display:'Fraunces',serif;
+  --font-body:'IBM Plex Sans',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+::selection{background:var(--accent-wash);}
+
+button{font-family:inherit;cursor:pointer;}
+input,textarea{font-family:inherit;}
+
+.wrap{
+  max-width:640px;
+  margin:0 auto;
+  padding:28px 20px 120px;
+}
+
+/* ---- top bar ---- */
+.topbar{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  margin-bottom:34px;
+}
+.tabs{display:flex;gap:22px;padding-top:6px;}
+.tab{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.14em;
+  color:var(--ink-faint);
+  background:none;border:none;
+  padding:4px 0;
+  border-bottom:1px solid transparent;
+}
+.tab.active{color:var(--ink);border-bottom-color:var(--accent);}
+
+.seal{
+  width:66px;height:66px;border-radius:50%;
+  border:1px solid var(--line-strong);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--font-mono);
+  position:relative;
+  flex:none;
+  cursor:default;
+}
+.seal::before{
+  content:"";
+  position:absolute;inset:5px;
+  border-radius:50%;
+  border:1px dashed var(--line-strong);
+}
+.seal .n{font-size:19px;font-weight:600;color:var(--accent);line-height:1;}
+.seal .l{font-size:6.5px;letter-spacing:0.06em;color:var(--ink-faint);margin-top:3px;text-align:center;line-height:1.15;}
+
+/* ---- main focus ---- */
+.eyebrow{
+  font-family:var(--font-mono);
+  font-size:11px;
+  letter-spacing:0.12em;
+  color:var(--ink-faint);
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+h1.focus{
+  font-family:var(--font-display);
+  font-weight:600;
+  font-size:40px;
+  margin:0 0 8px;
+  letter-spacing:-0.01em;
+}
+.status-note{
+  font-size:14.5px;
+  color:var(--ink-soft);
+  font-style:italic;
+  margin-bottom:18px;
+  max-width:46ch;
+}
+.progress-row{
+  display:flex;align-items:center;gap:12px;margin-bottom:38px;
+}
+.progress-bar{
+  flex:1;height:3px;background:var(--line);position:relative;border-radius:2px;overflow:hidden;
+}
+.progress-bar .fill{
+  position:absolute;left:0;top:0;bottom:0;background:var(--accent);
+}
+.progress-label{
+  font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);white-space:nowrap;
+}
+
+/* ---- plan list ---- */
+.section-label{
+  font-family:var(--font-mono);
+  font-size:11px;letter-spacing:0.12em;color:var(--ink-faint);
+  text-transform:uppercase;
+  margin:0 0 4px;
+}
+.plan{
+  border-top:1px solid var(--line);
+}
+.plan-row{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:16px 2px;
+  border-bottom:1px solid var(--line);
+  gap:16px;
+}
+.plan-row.done .plan-title{color:var(--ink-faint);text-decoration:line-through;text-decoration-color:var(--line-strong);}
+.plan-row.done .plan-meta{color:var(--ink-faint);}
+.plan-main{display:flex;gap:12px;align-items:flex-start;}
+.check{
+  width:16px;height:16px;border-radius:50%;border:1px solid var(--line-strong);
+  flex:none;margin-top:3px;
+  display:flex;align-items:center;justify-content:center;
+}
+.check.on{background:var(--good);border-color:var(--good);}
+.check.on::after{content:"";width:5px;height:8px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-1px,-1px);}
+.mdot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--line-strong);}
+.mdot.m-good{background:var(--good);}
+.mdot.m-warn{background:var(--warn);}
+.mdot.m-done{background:var(--ink);}
+.milestone-status{text-align:right;}
+.milestone-status .date{font-family:var(--font-mono);font-size:13px;color:var(--ink-soft);}
+.milestone-status .status{font-family:var(--font-mono);font-size:11px;letter-spacing:0.06em;margin-top:4px;text-transform:uppercase;}
+.plan-title{font-size:16px;font-weight:500;}
+.plan-meta{font-size:13px;color:var(--ink-soft);margin-top:3px;}
+.plan-time{
+  font-family:var(--font-mono);font-size:13px;color:var(--ink-soft);
+  white-space:nowrap;padding-top:2px;
+}
+.break-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 2px;border-bottom:1px solid var(--line);
+  font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);font-style:italic;
+}
+.plan-time-note{
+  font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint);
+  letter-spacing:0.04em;white-space:nowrap;
+}
+
+/* ---- footer summary ---- */
+.footer-bar{
+  margin-top:34px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:16px;
+}
+.stats{display:flex;gap:26px;}
+.stat .v{font-family:var(--font-mono);font-size:17px;color:var(--ink);}
+.stat .k{font-family:var(--font-mono);font-size:10px;letter-spacing:0.1em;color:var(--ink-faint);text-transform:uppercase;margin-top:2px;}
+
+.btn-primary{
+  background:var(--ink);color:var(--paper);border:none;
+  padding:13px 22px;border-radius:3px;
+  font-size:14px;font-weight:500;letter-spacing:0.01em;
+}
+.btn-primary:hover{background:#1a1d17;}
+.btn-primary.closed{background:var(--good);}
+.btn-secondary{
+  background:none;border:1px solid var(--line-strong);color:var(--ink-soft);
+  padding:12px 20px;border-radius:3px;font-size:14px;
+}
+
+/* ---- overlay / modal ---- */
+.overlay{
+  position:fixed;inset:0;background:rgba(36,40,33,0.42);
+  display:none;align-items:flex-start;justify-content:center;
+  padding:40px 16px;overflow-y:auto;z-index:50;
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--paper);
+  max-width:600px;width:100%;
+  border-radius:4px;
+  border:1px solid var(--line-strong);
+  padding:30px 26px 26px;
+}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;}
+.modal-head h2{font-family:var(--font-display);font-size:24px;margin:0;font-weight:600;}
+.modal-close{background:none;border:none;color:var(--ink-faint);font-size:20px;line-height:1;padding:4px;}
+
+.field{margin-bottom:22px;}
+.field label{
+  display:block;font-family:var(--font-mono);font-size:11px;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--ink-faint);margin-bottom:8px;
+}
+.field .hint{font-size:12.5px;color:var(--ink-faint);margin-top:6px;}
+.num-input{
+  width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:3px;
+  background:#fff;font-size:15px;color:var(--ink);
+}
+textarea.ta{
+  width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:3px;
+  background:#fff;font-size:14px;color:var(--ink);min-height:64px;resize:vertical;
+}
+.stepper{display:flex;align-items:center;gap:14px;}
+.stepper button{
+  width:32px;height:32px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;
+  font-size:16px;color:var(--ink);
+}
+.stepper .val{font-family:var(--font-mono);font-size:18px;min-width:26px;text-align:center;}
+
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--line);
+}
+.toggle-row:last-child{border-bottom:none;}
+.toggle-row .lbl{font-size:14.5px;}
+.toggle-row .sub{font-size:12.5px;color:var(--ink-faint);margin-top:2px;}
+.switch{
+  width:38px;height:22px;border-radius:11px;background:var(--line-strong);position:relative;border:none;flex:none;
+}
+.switch.on{background:var(--good);}
+.switch::after{
+  content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;
+  transition:left .15s ease;
+}
+.switch.on::after{left:18px;}
+
+.rev-item{border-bottom:1px solid var(--line);padding:12px 0;}
+.rev-item:last-child{border-bottom:none;}
+.rev-item .rtitle{font-size:14px;margin-bottom:8px;color:var(--ink);}
+.qbtns{display:flex;gap:8px;}
+.qbtn{
+  flex:1;padding:8px 4px;border-radius:3px;border:1px solid var(--line-strong);
+  background:#fff;font-size:12px;color:var(--ink-soft);text-align:center;
+}
+.qbtn.sel{border-color:var(--ink);background:var(--ink);color:var(--paper);}
+.rev-empty{font-size:13.5px;color:var(--ink-faint);font-style:italic;padding:6px 0;}
+
+.score-row{display:flex;gap:10px;}
+.score-row .field{flex:1;margin-bottom:0;}
+
+.modal-save{
+  width:100%;margin-top:6px;padding:14px;background:var(--ink);color:var(--paper);
+  border:none;border-radius:3px;font-size:14.5px;font-weight:500;
+}
+
+/* ---- progress page ---- */
+.grid100{
+  display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:14px 0 8px;
+}
+.cell{
+  aspect-ratio:1;border-radius:2px;border:1px solid var(--line);
+  background:transparent;
+}
+.cell.covered{background:var(--paper-raised);border-color:var(--line-strong);}
+.cell.reviewed{background:var(--accent-wash);border-color:var(--accent-soft);}
+.cell.retrieved{background:var(--accent-soft);border-color:var(--accent);}
+.cell.retained{background:var(--accent);border-color:var(--accent);}
+.cell.mastered{background:var(--ink);border-color:var(--ink);}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0 32px;}
+.legend .li{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-soft);}
+.legend .sw{width:10px;height:10px;border-radius:2px;}
+
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:32px;}
+.kpi{background:var(--paper);padding:18px;}
+.kpi .v{font-family:var(--font-mono);font-size:24px;color:var(--ink);}
+.kpi .k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.08em;color:var(--ink-faint);text-transform:uppercase;margin-top:4px;}
+
+.weak-list{margin-bottom:10px;}
+.weak-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;color:var(--ink-soft);}
+
+.log-history{margin-top:6px;}
+.hist-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;}
+.hist-row .d{font-family:var(--font-mono);color:var(--ink-faint);}
+.hist-row .h{color:var(--ink-soft);}
+
+.empty-msg{color:var(--ink-faint);font-size:13.5px;font-style:italic;padding:10px 0 28px;}
+
+@media (max-width:480px){
+  h1.focus{font-size:32px;}
+  .seal{width:56px;height:56px;}
+  .seal .n{font-size:16px;}
+  .kpi-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script type="module">
+/* =========================================================================
+   PREP OS — client-side "backend". All state lives in Firebase Firestore,
+   so the same data follows you across every device that opens this page.
+   Design: minimal, calm frontend; the intelligence (SRS, adaptive planning)
+   lives entirely in this script and never surfaces its raw complexity.
+   ========================================================================= */
+
+/* ---------- Firebase setup ----------
+   1. Go to https://console.firebase.google.com -> Add project -> create it.
+   2. In the project, click the "</>" (web) icon to register a web app.
+   3. Copy the firebaseConfig object it shows you and paste the six values
+      below, replacing the PASTE_... placeholders.
+   4. In the left sidebar: Build -> Firestore Database -> Create database
+      -> Start in test mode -> pick a nearby region -> Enable.
+   5. Go to the "Rules" tab of Firestore and replace the rules with:
+        rules_version = '2';
+        service cloud.firestore {
+          match /databases/{database}/documents {
+            match /prep_os/{doc} {
+              allow read, write: if true;
+            }
+          }
+        }
+      (This keeps your data working forever instead of Firebase's default
+      30-day test-mode expiry. It means anyone who somehow gets your exact
+      Firebase project keys could read/write this doc — fine for a personal
+      study tracker, just don't put anything sensitive in it.)
+   ------------------------------------------------------------------------- */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBiOiz_KOHnAybRWNaWF0aJaODq9IsZY9Q",
+  authDomain: "polityplanner.firebaseapp.com",
+  projectId: "polityplanner",
+  storageBucket: "polityplanner.firebasestorage.app",
+  messagingSenderId: "1048105418975",
+  appId: "1:1048105418975:web:dc658d560455450a07696a"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const STATE_DOC = doc(db, "prep_os", "state");
+
+const STORAGE_KEY = 'prep_os_state_v1';
+const TOTAL_LECTURES = 100;
+
+/* ---------- date helpers ---------- */
+function todayStr(){ return fmtDate(new Date()); }
+function fmtDate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function addDays(dateStr, n){
+  const d = new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+n);
+  return fmtDate(d);
+}
+function daysBetween(a,b){
+  const da=new Date(a+'T00:00:00'), db=new Date(b+'T00:00:00');
+  return Math.round((db-da)/86400000);
+}
+function dayOfWeek(dateStr){ return new Date(dateStr+'T00:00:00').getDay(); } // 0=Sun..6=Sat
+const DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function prettyDate(dateStr){
+  const d=new Date(dateStr+'T00:00:00');
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+}
+function hm(mins){
+  const h=Math.floor(mins/60), m=mins%60;
+  if(h===0) return `${m}m`;
+  if(m===0) return `${h}h`;
+  return `${h}h ${m}m`;
+}
+function hmRange(lo,hi){ return `${hm(lo)}–${hm(hi)}`; }
+
+/* ---------- default state ---------- */
+function makeDefaultState(){
+  const t = todayStr();
+  const lectures = [];
+  for(let i=1;i<=TOTAL_LECTURES;i++){
+    if(i<=38){
+      lectures.push({
+        id:i, status:'done', completedDate:null,
+        ease:2.5, interval:0, reviewCount:0, lapses:0,
+        lastReviewDate:null, nextReviewDate:t, lastQuality:null
+      });
+    } else {
+      lectures.push({
+        id:i, status:'pending', completedDate:null,
+        ease:2.5, interval:0, reviewCount:0, lapses:0,
+        lastReviewDate:null, nextReviewDate:null, lastQuality:null
+      });
+    }
+  }
+  return {
+    version:1,
+    settings:{ targetCapacityMin: 590 },
+    polity:{ lectures },
+    logs:[],       // one entry per closed day
+    tests:[],      // full-length test records
+    weakTopics:[]  // free-text weak-area notes gathered from test analysis
+  };
+}
+
+let STATE = null;
+let STORAGE_VERSION = 'new';
+
+async function loadState(){
+  try{
+    const snap = await getDoc(STATE_DOC);
+    if(snap.exists() && snap.data().json){
+      STATE = JSON.parse(snap.data().json);
+      return;
+    }
+  }catch(e){ console.error('load failed', e); }
+  STATE = makeDefaultState();
+}
+async function saveState(){
+  try{
+    await setDoc(STATE_DOC, { json: JSON.stringify(STATE), updatedAt: Date.now() });
+  }catch(e){
+    console.error('save failed', e);
+    alert('Save failed — check your internet connection and that the Firebase config at the top of the file is filled in correctly.');
+  }
+}
+
+/* ---------- SRS (SM-2 derived) ----------
+   quality: 1 = Again, 3 = Hard, 4 = Good, 5 = Easy
+   First-pass exposure gets a short 2-day consolidation gap before its
+   first real review (supported by research on early retrieval timing). */
+function reviewLecture(lec, quality, tStr){
+  if(quality < 3){
+    lec.lapses += 1;
+    lec.interval = 1;
+    lec.ease = Math.max(1.3, lec.ease - 0.2);
+  } else {
+    if(lec.reviewCount === 0) lec.interval = 1;
+    else if(lec.reviewCount === 1) lec.interval = 3;
+    else lec.interval = Math.round(lec.interval * lec.ease);
+    lec.ease = Math.max(1.3, lec.ease + (0.1 - (5-quality)*(0.08+(5-quality)*0.02)));
+  }
+  lec.reviewCount += 1;
+  lec.lastQuality = quality;
+  lec.lastReviewDate = tStr;
+  lec.nextReviewDate = addDays(tStr, lec.interval);
+}
+function markLectureDone(lec, tStr){
+  lec.status='done';
+  lec.completedDate=tStr;
+  lec.reviewCount=0; lec.interval=0; lec.ease=2.5; lec.lapses=0;
+  lec.nextReviewDate = addDays(tStr, 2); // first consolidation pass
+}
+function lectureStage(lec){
+  if(lec.status!=='done') return null;
+  if(lec.reviewCount===0) return 'covered';
+  if(lec.reviewCount===1) return 'reviewed';
+  if(lec.interval<30) return 'retrieved';
+  if(lec.interval<90) return 'retained';
+  return 'mastered';
+}
+function dueLectures(state, tStr, includeFuture){
+  return state.polity.lectures.filter(l=>{
+    if(l.status!=='done') return false;
+    if(!l.nextReviewDate) return false;
+    return includeFuture ? true : l.nextReviewDate <= tStr;
+  }).sort((a,b)=>a.id-b.id);
+}
+function overdueCount(state, tStr){
+  return state.polity.lectures.filter(l=>l.status==='done' && l.nextReviewDate && l.nextReviewDate < tStr).length;
+}
+function completedCount(state){
+  return state.polity.lectures.filter(l=>l.status==='done').length;
+}
+function nextPendingId(state){
+  const p = state.polity.lectures.find(l=>l.status==='pending');
+  return p ? p.id : null;
+}
+
+/* ---------- daily plan engine ---------- */
+const MIN_PER_LECTURE = 50;
+const MIN_PER_REVISION_ITEM = 10;
+
+/* ---------- Polity mastery timeline ----------
+   This is deliberately NOT "spread coverage across however many days are
+   left in August." The concept is:
+     minimum required Polity days (coverage + revision + PYQs/MCQs +
+     retention time + weak-area correction, at a realistic daily capacity)
+     + necessary buffer (missed days, slower stretches)
+     = Polity mastery timeline.
+   The minimum is estimated once — from lectures still outstanding at
+   campaign start, against the same realistic per-day-type capacity the
+   planner itself produces below (full weekday / answer-writing day / essay
+   day / test Saturday / revision-only Sunday). It is never recalculated
+   as a live "days remaining" figure, and the timeline is not stretched
+   just because more calendar days happen to be available.
+   CORE_DEADLINE is when coverage, revision and retention should land.
+   The buffer runs after it. MASTERY_TARGET_DATE — core deadline + buffer —
+   is when the Polity campaign is considered complete and ready to hand off
+   to the next subject. */
+const CAMPAIGN_START = '2026-08-01';
+const LECTURES_DONE_AT_START = 38; // matches makeDefaultState's initial coverage
+
+function estimateCoverageDays(remainingAtStart, startDate){
+  let remaining = remainingAtStart, d = startDate, days = 0;
+  while(remaining > 0 && days < 365){
+    const dow = dayOfWeek(d);
+    // Near-ceiling daily capacity (small margin under the absolute max the
+    // fixed PSIR/CA/MCQ/CSAT/revision load and the 10h hard stop allow):
+    // 4.4 on a full Mon/Wed, 3.2 on answer-writing days (Tue/Fri), 2.9 on
+    // the essay day (Thu), 5.0 on test Saturday (most slack in the day),
+    // 0 on the revision-only Sunday. Weighted average ≈3.3 lectures/day.
+    const cap = dow===0 ? 0 : dow===6 ? 5.0 : (dow===2||dow===5) ? 3.2 : dow===4 ? 2.9 : 4.4;
+    remaining -= cap;
+    days++;
+    d = addDays(d, 1);
+  }
+  return days;
+}
+
+const MIN_COVERAGE_DAYS = estimateCoverageDays(TOTAL_LECTURES - LECTURES_DONE_AT_START, CAMPAIGN_START);
+const RETENTION_TAIL_DAYS = 4;  // lets the last lectures covered clear ~2 spaced-repetition passes
+const MIN_REQUIRED_DAYS = MIN_COVERAGE_DAYS + RETENTION_TAIL_DAYS;
+const BUFFER_DAYS = Math.max(5, Math.round(MIN_REQUIRED_DAYS * 0.2)); // ~1 buffer day per 5 required, floor of 5
+const CORE_DEADLINE = addDays(CAMPAIGN_START, MIN_REQUIRED_DAYS - 1);
+const MASTERY_TARGET_DATE = addDays(CORE_DEADLINE, BUFFER_DAYS);
+const BUFFER_START = addDays(CORE_DEADLINE, 1);
+
+const DAY_START_MIN = 6*60;   // study day starts 6:00 AM
+const HARD_STOP_MIN = 19*60;  // nothing scheduled past 7:00 PM
+const DAY_CAP_MIN = 600;      // 10h ceiling — keeps every day inside 6AM–7PM with room for breaks
+
+function getLogFor(state, dateStr){
+  return state.logs.find(l=>l.date===dateStr) || null;
+}
+
+// Minimum coverage minutes today needs to still finish Polity by the core
+// deadline, spread evenly over the days left before it. Buffer days aren't
+// paced this way — remaining lectures there are backlog to clear, not a
+// fresh schedule; and past the full mastery timeline, Polity is complete.
+function requiredCoverageMinutes(remaining, tStr){
+  if(remaining<=0 || tStr>CORE_DEADLINE) return 0;
+  const daysLeft = Math.max(1, daysBetween(tStr, CORE_DEADLINE)+1);
+  return Math.ceil(remaining/daysLeft) * MIN_PER_LECTURE;
+}
+
+// Hard safety net for the 8–10h target and the 6–7PM hard stop: if a day's
+// blocks add up past the ceiling, trim the non-protected ones proportionally
+// (down to a 15-min floor) rather than ever pushing past DAY_CAP_MIN.
+function capTotalMinutes(blocks, cap, protectedKeys){
+  const total = blocks.reduce((s,b)=>s+b.minutes,0);
+  if(total<=cap) return blocks;
+  let over = total-cap;
+  const trimmable = blocks.filter(b=>!protectedKeys.includes(b.key));
+  const trimmableTotal = trimmable.reduce((s,b)=>s+b.minutes,0);
+  if(trimmableTotal<=0) return blocks;
+  trimmable.forEach(b=>{
+    const share = Math.ceil((b.minutes/trimmableTotal)*over);
+    b.minutes = Math.max(15, b.minutes-share);
+  });
+  return blocks;
+}
+
+/* ---------- today's clock schedule (display aid only) ----------
+   Lays the day's task blocks out from 6:00 AM with short breaks between
+   tasks and one longer meal break near the middle — a time-aware view of
+   the same flexible, task-based plan, not a rigid hour-by-hour routine. */
+function minutesToClock(mins){
+  const h = Math.floor(mins/60)%24, m = mins%60;
+  const ampm = h>=12 ? 'PM':'AM';
+  let h12 = h%12; if(h12===0) h12=12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+function scheduleDay(blocks){
+  const totalStudy = blocks.reduce((s,b)=>s+b.minutes,0);
+  let cursor = DAY_START_MIN, elapsed = 0, lunchPlaced = false;
+  const items = [];
+  blocks.forEach((b,i)=>{
+    const start = cursor, end = start+b.minutes;
+    items.push({type:'block', block:b, start, end});
+    cursor = end; elapsed += b.minutes;
+    if(i < blocks.length-1){
+      let brk;
+      if(!lunchPlaced && elapsed >= Math.min(210, totalStudy*0.45)){ brk=40; lunchPlaced=true; }
+      else brk = 12;
+      items.push({type:'break', minutes:brk, start:cursor, end:cursor+brk});
+      cursor += brk;
+    }
+  });
+  return {items, endTime:cursor};
+}
+
+function adaptiveFactor(state, tStr){
+  // Looks at yesterday's actual vs planned to gently rebalance today.
+  const y = addDays(tStr,-1);
+  const yLog = getLogFor(state, y);
+  let coverageFactor = 1.0;
+  let note = null;
+
+  const overdue = overdueCount(state, tStr);
+  if(overdue > 20){
+    coverageFactor = 0.7;
+    note = `${overdue} lectures are overdue for revision — today leans toward retention over new ground.`;
+  } else if(yLog && yLog.plannedMinutes){
+    const ratio = yLog.hoursStudied*60 / yLog.plannedMinutes;
+    if(ratio < 0.7){
+      coverageFactor = 0.8;
+      note = 'Lighter day yesterday — pace is rebalanced, not stacked on top.';
+    } else if(ratio > 1.15){
+      note = 'Ahead of yesterday\u2019s plan — extra time today is better spent on revision and weak areas than more new ground.';
+    }
+  }
+  return {coverageFactor, note};
+}
+
+function buildPlan(state, tStr){
+  const dow = dayOfWeek(tStr);
+  const isSun = dow===0, isSat = dow===6, isTue = dow===2, isThu = dow===4, isFri = dow===5;
+  const isComplete = tStr > MASTERY_TARGET_DATE;      // full timeline (core + buffer) elapsed — campaign done
+  const isBuffer = tStr > CORE_DEADLINE && !isComplete; // past the core deadline, still inside the buffer
+  const {coverageFactor, note} = adaptiveFactor(state, tStr);
+  const due = dueLectures(state, tStr, false);
+  const overdue = overdueCount(state, tStr);
+  const remaining = TOTAL_LECTURES - completedCount(state);
+
+  const blocks = [];
+  let mainFocus = 'Polity';
+  let statusNote = note;
+
+  if(isSun){
+    mainFocus = 'Weekly Consolidation';
+    if(!statusNote) statusNote = isComplete
+      ? 'Polity mastery timeline complete. A lighter day — Polity revision here is maintenance, not a driving focus.'
+      : isBuffer
+      ? 'Buffer week. A lighter, retention-focused day — strengthening what\u2019s covered, not adding new ground.'
+      : 'A lighter, retention-focused day. No new lectures today — just strengthening what\u2019s already covered.';
+    const revCount = Math.min(due.length, 18);
+    const revMin = Math.max(45, Math.min(120, revCount*MIN_PER_REVISION_ITEM + 30));
+    blocks.push({key:'polity_revision', title:'Polity — Revision', minutes:revMin,
+      meta: due.length ? `${due.length} lecture${due.length===1?'':'s'} due` : 'Backlog clear — light consolidation'});
+    blocks.push({key:'psir_revision', title:'PSIR — Revision', minutes:60, meta:'Review the week\u2019s material'});
+    blocks.push({key:'ca_revision', title:'Current Affairs — Revision', minutes:45, meta:'Weekly roundup'});
+    blocks.push({key:'mcq', title:'MCQ / PYQ — Mixed Review', minutes:35, meta:'Week\u2019s question sets, retried'});
+    blocks.push({key:'csat', title:'CSAT', minutes:30, meta:null});
+    blocks.push({key:'weak_areas', title:'Weak Areas', minutes:45, meta:'Targeted review from the week'});
+    const lastTest = state.tests.length ? state.tests[state.tests.length-1] : null;
+    if(lastTest){
+      blocks.push({key:'test_analysis', title:'Test Analysis', minutes:75,
+        meta:`Saturday\u2019s test — ${lastTest.correct}/${lastTest.attempted} correct`});
+    } else {
+      blocks.push({key:'test_analysis', title:'Weekly Review', minutes:60, meta:'Reflect on the week\u2019s practice'});
+    }
+    return finalizePlan({dow, mainFocus, statusNote, blocks, dueForRevision:due, dayType:'sun', isBuffer, isComplete}, ['polity_revision','test_analysis']);
+  } else if(isSat){
+    mainFocus = 'Full-Length Test';
+    if(!statusNote) statusNote = isComplete
+      ? 'Test day. Polity mastery timeline is complete — today\u2019s test and analysis carry the day, no coverage push.'
+      : isBuffer
+      ? 'Test day, buffer week. The test and its analysis are today\u2019s priority; any remaining coverage is backlog, not new pace.'
+      : 'Test day. The test itself is today\u2019s primary practice — everything else stays light.';
+    blocks.push({key:'full_test', title:'Full-Length Prelims Test', minutes:120, meta:'Simulated conditions'});
+    if(remaining>0 && !isComplete){
+      const baseCov = Math.max(250, Math.round(5*MIN_PER_LECTURE*coverageFactor));
+      const neededCov = requiredCoverageMinutes(remaining, tStr);
+      const covMin = isBuffer ? Math.min(6*MIN_PER_LECTURE, remaining*MIN_PER_LECTURE) : Math.max(baseCov, neededCov);
+      blocks.push({key:'polity_new', title: isBuffer ? 'Polity — Backlog Clear' : 'Polity — New Coverage', minutes:covMin,
+        meta:`${remaining} lecture${remaining===1?'':'s'} remain`});
+    }
+    const revCount = Math.min(due.length, 6);
+    blocks.push({key:'polity_revision', title:'Polity — Revision', minutes:Math.max(30,revCount*MIN_PER_REVISION_ITEM),
+      meta: due.length ? `${due.length} due` : 'Nothing due today'});
+    blocks.push({key:'psir', title:'PSIR', minutes:60, meta:'Lighter session'});
+    blocks.push({key:'ca', title:'Current Affairs', minutes:45, meta:null});
+    blocks.push({key:'mcq', title:'MCQ / PYQ Practice', minutes:30, meta:null});
+    blocks.push({key:'csat', title:'CSAT', minutes:25, meta:null});
+    return finalizePlan({dow, mainFocus, statusNote, blocks, dueForRevision:due, dayType:'sat', isBuffer, isComplete}, ['full_test','polity_new']);
+  } else {
+    // Mon / Tue / Wed / Thu / Fri
+    let fixed = 0;
+    const revCount = Math.min(due.length, 9);
+    const revMin = Math.max(30, revCount*MIN_PER_REVISION_ITEM);
+    const psirMin = 120;
+    const caMin = 90;
+    const mcqMin = 55;
+    const csatMin = 45;
+    fixed = revMin + psirMin + caMin + mcqMin + csatMin;
+
+    let addonMin = 0, addonBlock = null;
+    if(isTue || isFri){
+      addonMin = 60;
+      addonBlock = {key:'answer_writing', title:'Answer Writing', minutes:60, meta:'Timed practice'};
+    } else if(isThu){
+      addonMin = 75;
+      addonBlock = {key:'essay', title:'Essay', minutes:75, meta:'One focused session'};
+    }
+
+    const target = state.settings.targetCapacityMin;
+    let covMin = Math.round((target - fixed - addonMin) * coverageFactor);
+    covMin = Math.max(2*MIN_PER_LECTURE, Math.min(6*MIN_PER_LECTURE, covMin));
+    if(remaining <= 0 || isComplete) covMin = 0;
+
+    let mastryNote = null;
+    if(remaining>0 && !isBuffer && !isComplete){
+      // Never let coverage drift past the core deadline: if the
+      // capacity-based pace above is too slow to finish in time, raise it.
+      const neededCov = requiredCoverageMinutes(remaining, tStr);
+      if(neededCov > covMin){
+        covMin = Math.min(6*MIN_PER_LECTURE, neededCov);
+        mastryNote = `${remaining} lectures remain with ${Math.max(0,daysBetween(tStr,CORE_DEADLINE))} day${daysBetween(tStr,CORE_DEADLINE)===1?'':'s'} to the ${prettyDate(CORE_DEADLINE)} deadline — coverage is raised today to hold that pace.`;
+      }
+    } else if(remaining>0 && isBuffer){
+      covMin = Math.min(6*MIN_PER_LECTURE, remaining*MIN_PER_LECTURE);
+    }
+
+    if(isComplete) mainFocus = 'Polity — Maintenance';
+    if(!statusNote){
+      if(isComplete){
+        statusNote = remaining > 0
+          ? `Polity mastery timeline complete. ${remaining} lecture${remaining===1?'':'s'} still open — clear them alongside the next subject, not as a driving focus.`
+          : 'Polity mastery timeline complete — coverage, revision and retention targets met. Maintenance revision continues in the background as you move on.';
+      } else if(isBuffer){
+        statusNote = remaining > 0
+          ? `Buffer week. ${remaining} lecture${remaining===1?'':'s'} of backlog left — clearing it takes priority over everything else today.`
+          : `Buffer week. Polity is covered — today is revision, weak areas and PYQs to lock in retention before ${prettyDate(MASTERY_TARGET_DATE)}.`;
+      } else {
+        statusNote = mastryNote || (remaining > 0
+          ? `${remaining} lecture${remaining===1?'':'s'} remain in Polity — coverage today feeds this week\u2019s revision and practice, on pace for mastery by ${prettyDate(CORE_DEADLINE)}.`
+          : 'Polity syllabus complete — today shifts fully to revision, practice and retention.');
+      }
+    }
+
+    if(remaining>0 && !isComplete){
+      blocks.push({key:'polity_new', title: isBuffer?'Polity — Backlog Clear':'Polity — New Coverage', minutes:covMin,
+        meta:`${remaining} lecture${remaining===1?'':'s'} remain`});
+    }
+    blocks.push({key:'polity_revision', title:'Polity — Revision', minutes:revMin,
+      meta: due.length ? `${due.length} due${overdue>0?` · ${overdue} overdue`:''}` : 'Nothing due today'});
+    blocks.push({key:'psir', title:'PSIR', minutes:psirMin, meta:'~1 lecture'});
+    blocks.push({key:'ca', title:'Current Affairs', minutes:caMin, meta:null});
+    blocks.push({key:'mcq', title:'MCQ / PYQ Practice', minutes:mcqMin, meta:null});
+    blocks.push({key:'csat', title:'CSAT', minutes:csatMin, meta:null});
+    if(isBuffer || isComplete) blocks.push({key:'weak_areas', title:'Weak Areas', minutes:40, meta:'From tests and revision this week'});
+    if(addonBlock) blocks.push(addonBlock);
+
+    return finalizePlan({dow, mainFocus, statusNote, blocks, dueForRevision:due, dayType:'weekday', isBuffer, isComplete}, ['polity_new']);
+  }
+}
+
+// Shared close-out: cap the day to DAY_CAP_MIN (protecting the primary
+// block(s) from trimming) and total up the final planned minutes.
+function finalizePlan(plan, protectedKeys){
+  capTotalMinutes(plan.blocks, DAY_CAP_MIN, protectedKeys||[]);
+  plan.plannedMinutes = plan.blocks.reduce((s,b)=>s+b.minutes,0);
+  return plan;
+}
+
+/* ---------- rendering ---------- */
+let CURRENT_PAGE = 'today';
+let TODAY = todayStr();
+let PLAN = null;
+
+function daysToMastery(){
+  return Math.max(0, daysBetween(TODAY, MASTERY_TARGET_DATE));
+}
+
+function render(){
+  PLAN = buildPlan(STATE, TODAY);
+  const app = document.getElementById('app');
+  app.innerHTML = CURRENT_PAGE==='today' ? renderToday() : CURRENT_PAGE==='progress' ? renderProgress() : renderMilestones();
+  bindTodayEvents();
+}
+
+function renderTopbar(){
+  const complete = TODAY > MASTERY_TARGET_DATE;
+  return `
+  <div class="topbar">
+    <div class="tabs">
+      <button class="tab ${CURRENT_PAGE==='today'?'active':''}" data-page="today">TODAY</button>
+      <button class="tab ${CURRENT_PAGE==='progress'?'active':''}" data-page="progress">PROGRESS</button>
+      <button class="tab ${CURRENT_PAGE==='milestones'?'active':''}" data-page="milestones">MILESTONES</button>
+    </div>
+    <div class="seal" title="Polity mastery timeline — ${prettyDate(MASTERY_TARGET_DATE)}">
+      <div class="n">${complete ? '\u2713' : daysToMastery()}</div>
+      <div class="l">${complete ? 'POLITY<br>COMPLETE' : 'DAYS TO<br>POLITY MASTERY'}</div>
+    </div>
+  </div>`;
+}
+
+function renderToday(){
+  const log = getLogFor(STATE, TODAY);
+  const pct = Math.round(completedCount(STATE)/TOTAL_LECTURES*100);
+  const dayLabel = `${DAY_NAMES[PLAN.dow]}, ${prettyDate(TODAY)}`;
+
+  const schedule = scheduleDay(PLAN.blocks);
+  const rows = schedule.items.map(item=>{
+    if(item.type==='break'){
+      return `<div class="break-row"><span>Break</span><span>${minutesToClock(item.start)}–${minutesToClock(item.end)}</span></div>`;
+    }
+    const b = item.block;
+    const isDone = log && log.doneKeys && log.doneKeys.includes(b.key);
+    return `
+    <div class="plan-row ${isDone?'done':''}">
+      <div class="plan-main">
+        <div class="check ${isDone?'on':''}"></div>
+        <div>
+          <div class="plan-title">${b.title}</div>
+          ${b.meta?`<div class="plan-meta">${b.meta}</div>`:''}
+        </div>
+      </div>
+      <div class="plan-time">${minutesToClock(item.start)}–${minutesToClock(item.end)}</div>
+    </div>`;
+  }).join('');
+
+  const loggedMin = log ? Math.round(log.hoursStudied*60) : 0;
+  const remainMin = Math.max(0, PLAN.plannedMinutes - loggedMin);
+
+  return `
+  ${renderTopbar()}
+  <div class="eyebrow">MAIN FOCUS — ${dayLabel.toUpperCase()}${PLAN.isComplete?' · POLITY COMPLETE':PLAN.isBuffer?' · BUFFER WEEK':''}</div>
+  <h1 class="focus">${PLAN.mainFocus}</h1>
+  <div class="status-note">${PLAN.statusNote}</div>
+  <div class="progress-row">
+    <div class="progress-bar"><div class="fill" style="width:${pct}%"></div></div>
+    <div class="progress-label">${completedCount(STATE)}/${TOTAL_LECTURES} Polity</div>
+  </div>
+
+  <div class="section-label" style="display:flex;justify-content:space-between;align-items:baseline;">
+    <span>Study Plan</span>
+    <span class="plan-time-note">6:00 AM \u2192 ${minutesToClock(schedule.endTime)} · hard stop 7:00 PM</span>
+  </div>
+  <div class="plan">${rows}</div>
+
+  <div class="footer-bar">
+    <div class="stats">
+      <div class="stat"><div class="v">${hm(PLAN.plannedMinutes)}</div><div class="k">Planned</div></div>
+      <div class="stat"><div class="v">${log?hm(loggedMin):'—'}</div><div class="k">Logged</div></div>
+      <div class="stat"><div class="v">${log?hm(remainMin):'—'}</div><div class="k">Remaining</div></div>
+    </div>
+    <button class="btn-primary ${log?'closed':''}" id="closeDayBtn">${log?'Day closed \u2713 — edit':'Close Today'}</button>
+  </div>
+  `;
+}
+
+function renderProgress(){
+  const lectures = STATE.polity.lectures;
+  const cells = lectures.map(l=>{
+    const stage = lectureStage(l);
+    return `<div class="cell ${stage||''}" title="Lecture ${l.id}${stage?' — '+stage:''}"></div>`;
+  }).join('');
+
+  const overdue = overdueCount(STATE, TODAY);
+  const dueToday = dueLectures(STATE, TODAY, false).length;
+  const weekLogs = STATE.logs.filter(l=>daysBetween(l.date, TODAY)>=0 && daysBetween(l.date, TODAY)<7);
+  const weekHours = weekLogs.reduce((s,l)=>s+l.hoursStudied,0);
+  const streak = computeStreak();
+  const avgTestScore = STATE.tests.length ? Math.round(STATE.tests.reduce((s,t)=>s+(t.correct-t.wrong*0.33),0)/STATE.tests.length) : null;
+
+  const weakList = STATE.weakTopics.slice(-8).reverse().map(w=>`<div class="weak-item">${w.text} <span style="color:var(--ink-faint)">— ${prettyDate(w.date)}</span></div>`).join('')
+    || `<div class="empty-msg">No weak areas logged yet.</div>`;
+
+  const histLogs = STATE.logs.slice(-10).reverse();
+  const hist = histLogs.map(l=>`<div class="hist-row"><span class="d">${prettyDate(l.date)}</span><span class="h">${l.hoursStudied}h studied</span></div>`).join('')
+    || `<div class="empty-msg">No days logged yet.</div>`;
+
+  return `
+  ${renderTopbar()}
+  <div class="eyebrow">PREPARATION ENGINE</div>
+  <h1 class="focus" style="font-size:30px;">Polity Coverage</h1>
+  <div class="status-note">${completedCount(STATE)} of ${TOTAL_LECTURES} lectures completed. Shade marks retention depth, not just completion.</div>
+
+  <div class="grid100">${cells}</div>
+  <div class="legend">
+    <div class="li"><div class="sw" style="background:var(--paper-raised);border:1px solid var(--line-strong)"></div>Covered</div>
+    <div class="li"><div class="sw" style="background:var(--accent-wash)"></div>Reviewed</div>
+    <div class="li"><div class="sw" style="background:var(--accent-soft)"></div>Retrieved</div>
+    <div class="li"><div class="sw" style="background:var(--accent)"></div>Retained</div>
+    <div class="li"><div class="sw" style="background:var(--ink)"></div>Mastered</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="v">${dueToday}</div><div class="k">Due for revision</div></div>
+    <div class="kpi"><div class="v">${overdue}</div><div class="k">Overdue</div></div>
+    <div class="kpi"><div class="v">${weekHours.toFixed(1)}h</div><div class="k">This week</div></div>
+    <div class="kpi"><div class="v">${streak}</div><div class="k">Day streak</div></div>
+  </div>
+
+  <div class="section-label">Weak Areas</div>
+  <div class="weak-list">${weakList}</div>
+
+  <div class="section-label">Recent Days</div>
+  <div class="log-history">${hist}</div>
+  `;
+}
+
+function computeStreak(){
+  let s=0, d=TODAY;
+  while(true){
+    const log = getLogFor(STATE, d);
+    if(!log || log.hoursStudied<=0) break;
+    s++; d = addDays(d,-1);
+  }
+  return s;
+}
+
+/* ---------- milestones (Polity mastery, not just coverage) ----------
+   Each milestone tracks a linear expectation from campaign start to
+   CORE_DEADLINE — the minimum-required date, not the buffer-inclusive
+   completion date. "On track" means current progress is at or ahead of
+   where a steady, even pace would put you today; "behind" shows the daily
+   pace now needed to still land on time. Deliberately simple — no
+   weighting, no forecasting model beyond a straight line. */
+
+function evalMilestone(baseline, target, current, startDate, targetDate, today){
+  const totalSpan = Math.max(1, daysBetween(startDate, targetDate));
+  const elapsed = Math.max(0, daysBetween(startDate, today));
+  const frac = Math.min(1, elapsed/totalSpan);
+  const expectedByNow = baseline + (target-baseline)*frac;
+  const daysLeft = daysBetween(today, targetDate);
+  const remaining = Math.max(0, target-current);
+  const neededPace = daysLeft>0 ? remaining/daysLeft : (remaining>0 ? Infinity : 0);
+  let status;
+  if(current>=target) status='done';
+  else if(daysLeft<=0) status='missed';
+  else if(current>=expectedByNow-0.5) status='on_track';
+  else status='behind';
+  return {status, neededPace, expectedByNow, remaining, daysLeft, current, target};
+}
+
+function countSaturdays(startDate,endDate){
+  let c=0, d=startDate;
+  while(d<=endDate){ if(dayOfWeek(d)===6) c++; d=addDays(d,1); }
+  return c;
+}
+
+// Weekly targets are discrete, so "expected by now" counts only Saturdays
+// that have fully passed — a same-day test isn't "missed" until the day ends.
+function evalWeeklyMilestone(target, current, startDate, targetDate, today){
+  const cutoff = addDays(today,-1);
+  const expectedByNow = cutoff < startDate ? 0 : countSaturdays(startDate, cutoff < targetDate ? cutoff : targetDate);
+  const daysLeft = daysBetween(today, targetDate);
+  const remaining = Math.max(0, target-current);
+  let status;
+  if(current>=target) status='done';
+  else if(daysLeft<=0) status='missed';
+  else if(current>=expectedByNow) status='on_track';
+  else status='behind';
+  return {status, remaining, daysLeft, current, target};
+}
+
+function computeMilestones(state, today){
+  // Coverage, revision and retention all land on CORE_DEADLINE — the
+  // minimum-required date. The buffer after it (through MASTERY_TARGET_DATE)
+  // is protected slack, not fresh runway, so it's excluded here.
+  const coverEval = evalMilestone(LECTURES_DONE_AT_START, 100, completedCount(state), CAMPAIGN_START, CORE_DEADLINE, today);
+
+  const revCurrent = state.polity.lectures.filter(l=>l.reviewCount>=1).length;
+  const revEval = evalMilestone(0, 100, revCurrent, CAMPAIGN_START, CORE_DEADLINE, today);
+
+  const satTarget = countSaturdays(CAMPAIGN_START, MASTERY_TARGET_DATE);
+  const testCurrent = state.tests.filter(t=>t.date>=CAMPAIGN_START && t.date<=MASTERY_TARGET_DATE).length;
+  const practiceEval = evalWeeklyMilestone(satTarget, testCurrent, CAMPAIGN_START, MASTERY_TARGET_DATE, today);
+
+  const retainCurrent = state.polity.lectures.filter(l=>{
+    const s=lectureStage(l); return s==='retrieved'||s==='retained'||s==='mastered';
+  }).length;
+  const retainEval = evalMilestone(0, 40, retainCurrent, CAMPAIGN_START, CORE_DEADLINE, today);
+
+  return [
+    {title:'Polity Coverage', desc:`${coverEval.current}/${coverEval.target} lectures covered`,
+      dateLabel:prettyDate(CORE_DEADLINE), ...coverEval,
+      recovery: coverEval.status==='behind'||coverEval.status==='missed' ? `Needs ~${coverEval.neededPace.toFixed(1)} lectures/day to recover` : null},
+    {title:'Revision', desc:`${revEval.current}/${revEval.target} lectures reviewed at least once`,
+      dateLabel:prettyDate(CORE_DEADLINE), ...revEval,
+      recovery: revEval.status==='behind'||revEval.status==='missed' ? `Needs ~${revEval.neededPace.toFixed(1)} reviews/day to recover` : null},
+    {title:'Practice (PYQs/MCQs)', desc:`${practiceEval.current}/${practiceEval.target} full-length tests so far`,
+      dateLabel:prettyDate(MASTERY_TARGET_DATE), ...practiceEval,
+      recovery: practiceEval.status==='behind'||practiceEval.status==='missed' ? `${practiceEval.remaining} test${practiceEval.remaining!==1?'s':''} left — don\u2019t skip a Saturday` : null},
+    {title:'Retention', desc:`${retainEval.current}/${retainEval.target} lectures at Retrieved stage or beyond`,
+      dateLabel:prettyDate(CORE_DEADLINE), ...retainEval,
+      recovery: retainEval.status==='behind'||retainEval.status==='missed' ? `Needs ~${retainEval.neededPace.toFixed(1)} lectures/day reaching Retrieved+ to recover` : null},
+  ];
+}
+
+function milestoneRow(m){
+  const statusLabel = {done:'Done', on_track:'On track', behind:'Behind', missed:'Missed'}[m.status];
+  const dotClass = {done:'m-done', on_track:'m-good', behind:'m-warn', missed:'m-warn'}[m.status];
+  const statusColor = (m.status==='behind'||m.status==='missed') ? 'var(--warn)' : (m.status==='done' ? 'var(--good)' : 'var(--ink-soft)');
+  return `
+  <div class="plan-row">
+    <div class="plan-main">
+      <div class="mdot ${dotClass}"></div>
+      <div>
+        <div class="plan-title">${m.title}</div>
+        <div class="plan-meta">${m.desc}</div>
+        ${m.recovery ? `<div class="plan-meta" style="color:var(--warn);margin-top:4px;">${m.recovery}</div>` : ''}
+      </div>
+    </div>
+    <div class="milestone-status">
+      <div class="date">${m.dateLabel}</div>
+      <div class="status" style="color:${statusColor}">${statusLabel}</div>
+    </div>
+  </div>`;
+}
+
+function terminalMilestoneRow(){
+  const complete = TODAY > MASTERY_TARGET_DATE;
+  return `
+  <div class="plan-row">
+    <div class="plan-main">
+      <div class="mdot" style="background:var(--accent);"></div>
+      <div>
+        <div class="plan-title">Polity Mastery Complete</div>
+        <div class="plan-meta">Minimum required days (${MIN_REQUIRED_DAYS}) + buffer (${BUFFER_DAYS}) — ready to hand off to the next subject</div>
+      </div>
+    </div>
+    <div class="milestone-status">
+      <div class="date">${prettyDate(MASTERY_TARGET_DATE)}</div>
+      <div class="status" style="color:${complete?'var(--good)':'var(--ink-soft)'}">${complete?'Reached':daysToMastery()+' days'}</div>
+    </div>
+  </div>`;
+}
+
+function renderMilestones(){
+  const ms = computeMilestones(STATE, TODAY);
+  const behindCount = ms.filter(m=>m.status==='behind'||m.status==='missed').length;
+  const note = behindCount===0
+    ? `Everything is tracking on schedule — ${prettyDate(BUFFER_START)}\u2013${prettyDate(MASTERY_TARGET_DATE)} stays reserved as buffer, not fresh syllabus.`
+    : `${behindCount} of ${ms.length} milestone${behindCount===1?'':'s'} need${behindCount===1?'s':''} a faster pace to land by ${prettyDate(CORE_DEADLINE)}, ahead of the buffer.`;
+
+  return `
+  ${renderTopbar()}
+  <div class="eyebrow">POLITY MASTERY</div>
+  <h1 class="focus" style="font-size:30px;">Milestones</h1>
+  <div class="status-note">Coverage \u2192 revision \u2192 PYQs/MCQs \u2192 retention \u2192 weak-area correction, all landing before ${prettyDate(CORE_DEADLINE)}. ${note}</div>
+
+  <div class="plan">${ms.map(milestoneRow).join('')}${terminalMilestoneRow()}</div>
+  `;
+}
+
+/* ---------- log modal ---------- */
+let DRAFT = null;
+
+function openLogModal(){
+  const existing = getLogFor(STATE, TODAY);
+  const due = dueLectures(STATE, TODAY, false).slice(0, 20);
+  DRAFT = existing ? JSON.parse(JSON.stringify(existing)) : {
+    date:TODAY,
+    plannedMinutes: PLAN.plannedMinutes,
+    hoursStudied:0,
+    newLectures:0,
+    revisions:{}, // lectureId -> quality
+    flags:{}, // key -> bool, for simple toggles
+    testScore:null,
+    testAnalysis:'',
+    weakNote:'',
+    reflection:'',
+    doneKeys:[]
+  };
+  renderModal(due);
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function renderModal(due){
+  const showTest = PLAN.blocks.some(b=>b.key==='full_test');
+  const showAnalysis = PLAN.blocks.some(b=>b.key==='test_analysis');
+  const nextId = nextPendingId(STATE);
+  const suggestedNew = (()=>{
+    const b = PLAN.blocks.find(x=>x.key==='polity_new');
+    return b ? Math.max(0, Math.round(b.minutes/MIN_PER_LECTURE)) : 0;
+  })();
+  if(!DRAFT.newLectures && !getLogFor(STATE,TODAY)) DRAFT.newLectures = suggestedNew;
+
+  const revItems = due.map(l=>{
+    const q = DRAFT.revisions[l.id];
+    return `
+    <div class="rev-item">
+      <div class="rtitle">Polity — Lecture ${l.id}</div>
+      <div class="qbtns" data-lecid="${l.id}">
+        <button class="qbtn ${q===1?'sel':''}" data-q="1">Again</button>
+        <button class="qbtn ${q===3?'sel':''}" data-q="3">Hard</button>
+        <button class="qbtn ${q===4?'sel':''}" data-q="4">Good</button>
+        <button class="qbtn ${q===5?'sel':''}" data-q="5">Easy</button>
+      </div>
+    </div>`;
+  }).join('') || `<div class="rev-empty">Nothing due for revision today.</div>`;
+
+  const modal = document.getElementById('modal-body');
+  modal.innerHTML = `
+    <div class="modal-head">
+      <h2>Close Today</h2>
+      <button class="modal-close" id="modalCloseX">&times;</button>
+    </div>
+
+    <div class="field">
+      <label>Focused study hours today</label>
+      <input type="number" step="0.25" min="0" max="16" class="num-input" id="hoursInput" value="${DRAFT.hoursStudied||''}" placeholder="e.g. 8.5">
+    </div>
+
+    ${nextId ? `
+    <div class="field">
+      <label>Polity — new lectures completed (from #${nextId})</label>
+      <div class="stepper">
+        <button id="newMinus">\u2212</button>
+        <div class="val" id="newVal">${DRAFT.newLectures}</div>
+        <button id="newPlus">+</button>
+      </div>
+      <div class="hint">Records lectures ${nextId}–${nextId + Math.max(0,DRAFT.newLectures-1)}. This isn\u2019t a quota — log what you actually finished.</div>
+    </div>` : `<div class="field"><div class="hint">Polity syllabus is fully covered — no new lectures left to log.</div></div>`}
+
+    <div class="field">
+      <label>Polity — revision (rate recall for each)</label>
+      <div id="revList">${revItems}</div>
+    </div>
+
+    <div class="field">
+      <label>Other activities completed</label>
+      ${(()=>{
+        const exclude=['polity_new','polity_revision','full_test','test_analysis'];
+        return PLAN.blocks.filter(b=>!exclude.includes(b.key)).map(b=>
+          `<div class="toggle-row"><div><div class="lbl">${b.title}</div></div><button class="switch ${DRAFT.flags[b.key]?'on':''}" data-flag="${b.key}"></button></div>`
+        ).join('');
+      })()}
+    </div>
+
+    ${showTest?`
+    <div class="field">
+      <label>Full-length test score</label>
+      <div class="score-row">
+        <div class="field"><label>Attempted</label><input type="number" class="num-input" id="tAtt" value="${DRAFT.testScore?DRAFT.testScore.attempted:''}"></div>
+        <div class="field"><label>Correct</label><input type="number" class="num-input" id="tCor" value="${DRAFT.testScore?DRAFT.testScore.correct:''}"></div>
+        <div class="field"><label>Wrong</label><input type="number" class="num-input" id="tWro" value="${DRAFT.testScore?DRAFT.testScore.wrong:''}"></div>
+      </div>
+    </div>`:''}
+
+    ${showAnalysis?`
+    <div class="field">
+      <label>Test analysis / weak areas found</label>
+      <textarea class="ta" id="analysisTa" placeholder="What went wrong, and where?">${DRAFT.testAnalysis||''}</textarea>
+    </div>`:''}
+
+    <div class="field">
+      <label>Reflection (optional)</label>
+      <textarea class="ta" id="reflectionTa" placeholder="Anything worth remembering about today">${DRAFT.reflection||''}</textarea>
+    </div>
+
+    <button class="modal-save" id="saveLogBtn">Save & Close Day</button>
+  `;
+
+  document.getElementById('modalCloseX').onclick = closeModal;
+  document.getElementById('hoursInput').oninput = e=>{ DRAFT.hoursStudied = parseFloat(e.target.value)||0; };
+  if(nextId){
+    document.getElementById('newMinus').onclick = ()=>{ DRAFT.newLectures=Math.max(0,DRAFT.newLectures-1); document.getElementById('newVal').textContent=DRAFT.newLectures; };
+    document.getElementById('newPlus').onclick = ()=>{ DRAFT.newLectures=Math.min(TOTAL_LECTURES-completedCount(STATE),DRAFT.newLectures+1); document.getElementById('newVal').textContent=DRAFT.newLectures; };
+  }
+  modal.querySelectorAll('.qbtns').forEach(row=>{
+    const lecid = parseInt(row.getAttribute('data-lecid'));
+    row.querySelectorAll('.qbtn').forEach(btn=>{
+      btn.onclick = ()=>{
+        DRAFT.revisions[lecid] = parseInt(btn.getAttribute('data-q'));
+        row.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('sel'));
+        btn.classList.add('sel');
+      };
+    });
+  });
+  modal.querySelectorAll('.switch').forEach(sw=>{
+    sw.onclick = ()=>{
+      const f = sw.getAttribute('data-flag');
+      DRAFT.flags[f] = !DRAFT.flags[f];
+      sw.classList.toggle('on');
+    };
+  });
+  if(showTest){
+    document.getElementById('tAtt').oninput = e=>{ ensureScore(); DRAFT.testScore.attempted=parseInt(e.target.value)||0; };
+    document.getElementById('tCor').oninput = e=>{ ensureScore(); DRAFT.testScore.correct=parseInt(e.target.value)||0; };
+    document.getElementById('tWro').oninput = e=>{ ensureScore(); DRAFT.testScore.wrong=parseInt(e.target.value)||0; };
+  }
+  if(showAnalysis) document.getElementById('analysisTa').oninput = e=>{ DRAFT.testAnalysis = e.target.value; };
+  document.getElementById('reflectionTa').oninput = e=>{ DRAFT.reflection = e.target.value; };
+  document.getElementById('saveLogBtn').onclick = saveLog;
+
+  function ensureScore(){ if(!DRAFT.testScore) DRAFT.testScore={attempted:0,correct:0,wrong:0}; }
+}
+
+async function saveLog(){
+  const tStr = TODAY;
+  const doneKeys = [];
+
+  // apply new lectures
+  if(DRAFT.newLectures>0){
+    let n = DRAFT.newLectures;
+    for(const lec of STATE.polity.lectures){
+      if(n<=0) break;
+      if(lec.status==='pending'){ markLectureDone(lec, tStr); n--; }
+    }
+    doneKeys.push('polity_new');
+  }
+  // apply revisions
+  const revIds = Object.keys(DRAFT.revisions);
+  if(revIds.length){
+    revIds.forEach(idStr=>{
+      const lec = STATE.polity.lectures.find(l=>l.id===parseInt(idStr));
+      if(lec) reviewLecture(lec, DRAFT.revisions[idStr], tStr);
+    });
+    doneKeys.push('polity_revision');
+  }
+  Object.keys(DRAFT.flags).forEach(f=>{ if(DRAFT.flags[f]) doneKeys.push(f); });
+  if(DRAFT.testScore) doneKeys.push('full_test');
+  if(showKeyPlanned('test_analysis') && (DRAFT.testAnalysis||'').trim()) doneKeys.push('test_analysis');
+
+  DRAFT.doneKeys = doneKeys;
+  DRAFT.plannedMinutes = PLAN.plannedMinutes;
+
+  if(DRAFT.testScore){
+    STATE.tests.push({date:tStr, attempted:DRAFT.testScore.attempted, correct:DRAFT.testScore.correct, wrong:DRAFT.testScore.wrong});
+  }
+  if((DRAFT.testAnalysis||'').trim()){
+    STATE.weakTopics.push({date:tStr, text:DRAFT.testAnalysis.trim()});
+  }
+
+  const idx = STATE.logs.findIndex(l=>l.date===tStr);
+  if(idx>=0) STATE.logs[idx]=DRAFT; else STATE.logs.push(DRAFT);
+
+  await saveState();
+  closeModal();
+  render();
+}
+function showKeyPlanned(key){ return PLAN.blocks.some(b=>b.key===key); }
+
+function bindTodayEvents(){
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.onclick = ()=>{ CURRENT_PAGE = t.getAttribute('data-page'); render(); };
+  });
+  const cd = document.getElementById('closeDayBtn');
+  if(cd) cd.onclick = openLogModal;
+}
+
+/* ---------- boot ---------- */
+(async function init(){
+  await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
